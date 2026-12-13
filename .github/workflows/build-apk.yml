@@ -21,7 +21,7 @@ jobs:
         run: |
           unzip -q Aurelia-Android-Source-1.4.3-beta.2-Responsiveness-OLED-Overhaul.zip -d source
 
-      - name: Fix Android string resource escapes
+      - name: Apply source build fixes
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -53,37 +53,37 @@ jobs:
           replace_once(
               "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
               """    val progressFlow = _progressFlow.asStateFlow()
-    val progress get() = progressFlow.value""",
+              val progress get() = progressFlow.value""",
               """    val progressFlow = _progressFlow.asStateFlow()
-    val progress get() = progressFlow.value
+              val progress get() = progressFlow.value
 
-    private val _playbackSpeedFlow = MutableStateFlow(1f)
-    val playbackSpeed = _playbackSpeedFlow.asStateFlow()""",
+              private val _playbackSpeedFlow = MutableStateFlow(1f)
+              val playbackSpeed = _playbackSpeedFlow.asStateFlow()""",
           )
           replace_once(
               "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
               """        if (mediaController != null) {
-            setIsPlaying(mediaController.isPlaying)""",
+                      setIsPlaying(mediaController.isPlaying)""",
               """        if (mediaController != null) {
-            setIsPlaying(mediaController.isPlaying)
-            _playbackSpeedFlow.value = mediaController.playbackParameters.speed""",
+                      setIsPlaying(mediaController.isPlaying)
+                      _playbackSpeedFlow.value = mediaController.playbackParameters.speed""",
           )
           replace_once(
               "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
               """        if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {""",
               """        if (events.contains(Player.EVENT_PLAYBACK_PARAMETERS_CHANGED)) {
-            _playbackSpeedFlow.value = player.playbackParameters.speed
-        }
-        if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {""",
+                      _playbackSpeedFlow.value = player.playbackParameters.speed
+                  }
+                  if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {""",
           )
           replace_once(
               "java/com/mardous/booming/ui/component/compose/TitledSurface.kt",
               """    content: @Composable (PaddingValues) -> Unit
-) {
-    TitledCard(""",
+          ) {
+              TitledCard(""",
               """    content: @Composable (PaddingValues) -> Unit = {}
-) {
-    TitledCard(""",
+          ) {
+              TitledCard(""",
           )
           replace_once(
               "java/com/mardous/booming/ui/theme/Theme.kt",
