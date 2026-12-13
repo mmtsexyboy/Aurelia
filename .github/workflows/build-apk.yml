@@ -1,0 +1,40 @@
+name: Build Aurelia APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Extract Android source
+        run: |
+          unzip -q Aurelia-Android-Source-1.4.3-beta.2.zip -d source
+
+      - name: Install Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Build debug APK
+        working-directory: source
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleGithubDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aurelia-1.4.3-beta.2-github-debug
+          path: source/app/build/outputs/apk/github/debug/*.apk
