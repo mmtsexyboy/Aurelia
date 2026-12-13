@@ -121,5 +121,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Aurelia-1.4.3-beta.2-github-arm64-v8a
-          path: source/aurelia_phase4/app/build/outputs/apk/github/debug/*arm64-v8a.apk
+          name: Aurelia-1.4.3-beta.2-github-debug
+          path: source/aurelia_phase4/app/build/outputs/apk/github/debug/*.apk
