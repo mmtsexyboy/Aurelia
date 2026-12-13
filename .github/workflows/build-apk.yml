@@ -95,6 +95,16 @@ jobs:
               "AudioBookmarkPolicy.formatTimestamp(loopState.startMs)",
               "AudioBookmarkPolicy.formatTimestamp(loopState.startMs!!)",
           )
+          replace_once(
+              "java/com/mardous/booming/ui/component/base/AbsPlayerFragment.kt",
+              "import androidx.fragment.app.Fragment\n",
+              "import androidx.fragment.app.DialogFragment\nimport androidx.fragment.app.Fragment\n",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/component/base/AbsPlayerFragment.kt",
+              "private fun showPlayerDialog(fragment: Fragment, tag: String)",
+              "private fun showPlayerDialog(fragment: DialogFragment, tag: String)",
+          )
           PY
 
       - name: Install Android SDK
