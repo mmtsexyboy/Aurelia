@@ -26,18 +26,75 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          path = Path("source/aurelia_phase4/app/src/main/res/values/strings.xml")
-          content = path.read_text()
-          replacements = {
-              r"\u2019": "’",
-              "author's license": "author\\'s license",
-              "app's MIT code license": "app\\'s MIT code license",
-          }
-          for old, new in replacements.items():
+          root = Path("source/aurelia_phase4/app/src/main")
+
+          def replace_once(relative_path, old, new):
+              path = root / relative_path
+              content = path.read_text()
               if old not in content:
-                  raise SystemExit(f"Expected string resource text not found: {old}")
-              content = content.replace(old, new)
-          path.write_text(content)
+                  raise SystemExit(f"Expected source text not found in {path}: {old}")
+              path.write_text(content.replace(old, new, 1))
+
+          replace_once(
+              "res/values/strings.xml",
+              r"\u2019",
+              "’",
+          )
+          replace_once(
+              "res/values/strings.xml",
+              "author's license",
+              "author\\'s license",
+          )
+          replace_once(
+              "res/values/strings.xml",
+              "app's MIT code license",
+              "app\\'s MIT code license",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
+              """    val progressFlow = _progressFlow.asStateFlow()
+    val progress get() = progressFlow.value""",
+              """    val progressFlow = _progressFlow.asStateFlow()
+    val progress get() = progressFlow.value
+
+    private val _playbackSpeedFlow = MutableStateFlow(1f)
+    val playbackSpeed = _playbackSpeedFlow.asStateFlow()""",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
+              """        if (mediaController != null) {
+            setIsPlaying(mediaController.isPlaying)""",
+              """        if (mediaController != null) {
+            setIsPlaying(mediaController.isPlaying)
+            _playbackSpeedFlow.value = mediaController.playbackParameters.speed""",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/screen/player/PlayerViewModel.kt",
+              """        if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {""",
+              """        if (events.contains(Player.EVENT_PLAYBACK_PARAMETERS_CHANGED)) {
+            _playbackSpeedFlow.value = player.playbackParameters.speed
+        }
+        if (events.contains(Player.EVENT_POSITION_DISCONTINUITY)) {""",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/component/compose/TitledSurface.kt",
+              """    content: @Composable (PaddingValues) -> Unit
+) {
+    TitledCard(""",
+              """    content: @Composable (PaddingValues) -> Unit = {}
+) {
+    TitledCard(""",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/theme/Theme.kt",
+              "import androidx.compose.runtime.Composable\n",
+              "import androidx.compose.runtime.Composable\nimport androidx.compose.runtime.getValue\n",
+          )
+          replace_once(
+              "java/com/mardous/booming/ui/screen/player/AdvancedPlayerControlsFragment.kt",
+              "AudioBookmarkPolicy.formatTimestamp(loopState.startMs)",
+              "AudioBookmarkPolicy.formatTimestamp(loopState.startMs!!)",
+          )
           PY
 
       - name: Install Android SDK
