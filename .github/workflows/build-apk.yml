@@ -21,6 +21,25 @@ jobs:
         run: |
           unzip -q Aurelia-Android-Source-1.4.3-beta.2-Responsiveness-OLED-Overhaul.zip -d source
 
+      - name: Fix Android string resource escapes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("source/aurelia_phase4/app/src/main/res/values/strings.xml")
+          content = path.read_text()
+          replacements = {
+              r"\u2019": "’",
+              "author's license": "author\\'s license",
+              "app's MIT code license": "app\\'s MIT code license",
+          }
+          for old, new in replacements.items():
+              if old not in content:
+                  raise SystemExit(f"Expected string resource text not found: {old}")
+              content = content.replace(old, new)
+          path.write_text(content)
+          PY
+
       - name: Install Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
