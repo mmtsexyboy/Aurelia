@@ -27,7 +27,7 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Build debug APK
-        working-directory: source
+        working-directory: source/aurelia_phase4
         run: |
           chmod +x gradlew
           ./gradlew assembleGithubDebug --no-daemon --stacktrace
@@ -36,4 +36,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Aurelia-1.4.3-beta.2-github-debug
-          path: source/app/build/outputs/apk/github/debug/*.apk
+          path: source/aurelia_phase4/app/build/outputs/apk/github/debug/*.apk
