@@ -19,7 +19,7 @@ jobs:
 
       - name: Extract Android source
         run: |
-          unzip -q Aurelia-Android-Source-1.4.3-beta.2.zip -d source
+          unzip -q Aurelia-Android-Source-1.4.3-beta.2-Responsiveness-OLED-Overhaul.zip -d source
 
       - name: Install Android SDK
         run: |
