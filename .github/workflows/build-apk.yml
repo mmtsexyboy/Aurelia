@@ -76,6 +76,18 @@ jobs:
           strings_file.write_text(content.replace(old, new, 1))
           PY
 
+      - name: Fix invalid Android color resource
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          drawable = Path("source/aurelia_phase4/app/src/main/res/drawable/bg_obsidian_glass_surface.xml")
+          content = drawable.read_text()
+          if "#211FFFFFFF" not in content:
+              raise SystemExit("Expected invalid color resource not found")
+          drawable.write_text(content.replace("#211FFFFFFF", "#21FFFFFF", 1))
+          PY
+
       - name: Install Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
