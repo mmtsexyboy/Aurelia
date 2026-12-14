@@ -62,6 +62,20 @@ jobs:
           build_file.write_text(content)
           PY
 
+      - name: Escape apostrophe in Android string resource
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          strings_file = Path("source/aurelia_phase4/app/src/main/res/values/strings.xml")
+          content = strings_file.read_text()
+          old = "model's actual task"
+          new = "model\\'s actual task"
+          if old not in content:
+              raise SystemExit("Expected model task resource text not found")
+          strings_file.write_text(content.replace(old, new, 1))
+          PY
+
       - name: Install Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null
